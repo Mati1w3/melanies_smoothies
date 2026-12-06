@@ -2,6 +2,7 @@
 import streamlit as st
 import os
 from snowflake.snowpark.functions import col
+import requests  
 
 
 # Write directly to the app
@@ -29,9 +30,11 @@ my_dataframe, max_selections=5
 
 if ingredients_list:
     ingredients_string = ''
-    for i in ingredients_list:
-        ingredients_string += i + ' '
-    st.write(ingredients_string)
+    for fruit_chosen in ingredients_list:
+        ingredients_string += fruit_chosen + ' '
+        st.subheader(fruit_chosen + 'Nutrition_informaiton')
+        smoothiefroot_response = requests.get(f"[https://my.smoothiefroot.com/api/fruit/{fruit_chosen}](https://my.smoothiefroot.com/api/fruit/{fruit_chosen})")  
+        sf_df = st.dataframe(data=smoothiefroot_response.json(), use_container_width=True)
     my_insert_stmt = """ insert into smoothies.public.orders(ingredients,name_on_order)
                     values ('""" + ingredients_string + """', '"""+name_on_order+"""')"""
     
